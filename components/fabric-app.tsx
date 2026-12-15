@@ -10,6 +10,7 @@ import {
 } from "motion/react";
 import { LayoutGrid, ListFilter, MoveDiagonal2 } from "lucide-react";
 import { applyFilters, DEFAULT_FILTERS, PRODUCTS, type Filters } from "@/lib/products";
+import { FilterToggle } from "./filter-toggle";
 import { FiltersScreen } from "./filters-screen";
 import { IconButton } from "./icon-button";
 import {
@@ -30,6 +31,13 @@ export function FabricApp() {
 
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Which screen's filter button the morphing toggle stands in for. It stays set
+  // until the X has turned back into the filter icon, then the real button returns.
+  const [filterOrigin, setFilterOrigin] = useState<"feed" | "grid" | null>(null);
+  const openFilters = (origin: "feed" | "grid") => {
+    setFilterOrigin(origin);
+    setFiltersOpen(true);
+  };
   const [feedOpen, setFeedOpen] = useState(true);
   const [index, setIndex] = useState(0);
   const lastTile = useRef<number | null>(null);
@@ -186,7 +194,8 @@ export function FabricApp() {
             icon={ListFilter}
             label="Filters"
             variant="white"
-            onClick={() => setFiltersOpen(true)}
+            className={filterOrigin ? "invisible" : ""}
+            onClick={() => openFilters("grid")}
           />
         </div>
       </motion.div>
@@ -231,19 +240,26 @@ export function FabricApp() {
             <IconButton
               icon={ListFilter}
               label="Filters"
-              onClick={() => setFiltersOpen(true)}
+              className={filterOrigin ? "invisible" : ""}
+              onClick={() => openFilters("feed")}
             />
           </motion.div>
         </motion.div>
       </motion.div>
 
       {/* Filters: static screen, no transition */}
-      {filtersOpen && (
-        <FiltersScreen
-          filters={filters}
-          onChange={setFilters}
-          onClose={() => setFiltersOpen(false)}
-        />
+      {filtersOpen && <FiltersScreen filters={filters} onChange={setFilters} />}
+
+      {/* The filter button sits above the filters screen and morphs into its close button. */}
+      {filterOrigin && (
+        <div className="absolute right-5 top-10 z-50">
+          <FilterToggle
+            open={filtersOpen}
+            variant={filterOrigin === "grid" ? "white" : "tint"}
+            onClick={() => setFiltersOpen((o) => !o)}
+            onClosed={() => setFilterOrigin(null)}
+          />
+        </div>
       )}
       </ToastProvider>
     </div>

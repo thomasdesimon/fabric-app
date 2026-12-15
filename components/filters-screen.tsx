@@ -1,21 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, ChevronUp, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { BRANDS, FABRICS, type Filters } from "@/lib/products";
-import { IconButton } from "./icon-button";
 
 type SectionId = "brands" | "fabric" | "price" | "recycled";
 
-/** Filters screen. Static: opens and closes without animation. */
+/** Filters screen. Static: opens and closes without animation. Its close button is
+ *  the morphing FilterToggle, rendered above it by FabricApp. */
 export function FiltersScreen({
   filters,
   onChange,
-  onClose,
 }: {
   filters: Filters;
   onChange: (f: Filters) => void;
-  onClose: () => void;
 }) {
   const [open, setOpen] = useState<Record<SectionId, boolean>>({
     brands: true,
@@ -39,10 +37,6 @@ export function FiltersScreen({
       aria-label="Filters"
       className="no-scrollbar absolute inset-0 z-40 overflow-y-auto bg-white"
     >
-      <div className="absolute right-5 top-10">
-        <IconButton icon={X} label="Close filters" variant="white" onClick={onClose} />
-      </div>
-
       <div className="px-5 pb-10 pt-[100px]">
         <Section
           id="brands"
