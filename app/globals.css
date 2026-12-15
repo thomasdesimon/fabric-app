@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #e6e6e6;
+  color: #000;
+  -webkit-font-smoothing: antialiased;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Desktop: hide the system cursor inside the phone, the TapCursor replaces it. */
+@media (hover: hover) and (pointer: fine) {
+  .phone-screen,
+  .phone-screen * {
+    cursor: none !important;
+  }
+}
