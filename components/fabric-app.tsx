@@ -24,6 +24,8 @@ import {
 } from "./motion-config";
 import { ProductGrid, type GridTile } from "./product-grid";
 import { ProductScreen } from "./product-screen";
+import { SwipeHint } from "./swipe-hint";
+import { currentPage, galleryOf, pageTo, useMouseSwipe } from "./swipe-paging";
 import { ToastProvider } from "./toast";
 
 export function FabricApp() {
@@ -82,6 +84,32 @@ export function FabricApp() {
     }
   }, [products.length, index]);
 
+  // Vertical swipes change product, horizontal swipes change photo.
+  const swipe = useMouseSwipe(reduce);
+  const [swiped, setSwiped] = useState({ product: false, photo: false });
+  const galleryAt = (i: number) =>
+    galleryOf(feedScrollRef.current?.querySelectorAll("section")[i]);
+
+  // Arrow keys follow the same two directions.
+  useEffect(() => {
+    if (!feedOpen || filtersOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      const feed = feedScrollRef.current;
+      if (!feed || busy.current || e.metaKey || e.ctrlKey || e.altKey) return;
+      const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        pageTo(feed, "y", currentPage(feed, "y") + step, reduce);
+      } else {
+        const gallery = galleryOf(feed.querySelectorAll("section")[index]);
+        if (gallery) pageTo(gallery, "x", currentPage(gallery, "x") + step, reduce);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [feedOpen, filtersOpen, index, reduce]);
+
   const screenSize = () => {
     const el = rootRef.current!;
     return { w: el.offsetWidth, h: el.offsetHeight };
@@ -117,6 +145,7 @@ export function FabricApp() {
     // Jump the feed to the tapped product while it is still hidden.
     const feed = feedScrollRef.current!;
     feed.scrollTo({ top: productIndex * feed.clientHeight, behavior: "instant" });
+    galleryAt(productIndex)?.scrollTo({ left: 0, behavior: "instant" });
     setIndex(productIndex);
 
     const { w, h } = screenSize();
@@ -145,6 +174,9 @@ export function FabricApp() {
     if (busy.current) return;
     busy.current = true;
     setFeedOpen(false);
+    // The card shows the first photo, so return to it while zooming out.
+    const gallery = galleryAt(index);
+    if (gallery && gallery.scrollLeft > 0) pageTo(gallery, "x", 0, reduce);
     const tileIndex = tileForProduct(index);
     lastTile.current = tileIndex;
     const { w, h } = screenSize();
@@ -165,7 +197,9 @@ export function FabricApp() {
   const onFeedScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const i = Math.round(el.scrollTop / el.clientHeight);
-    if (i !== index) setIndex(i);
+    if (i === index) return;
+    setIndex(i);
+    if (feedOpen && !busy.current) setSwiped((s) => ({ ...s, product: true }));
   };
 
   return (
@@ -219,7 +253,8 @@ export function FabricApp() {
           <div
             ref={feedScrollRef}
             onScroll={onFeedScroll}
-            className="no-scrollbar h-full snap-y snap-mandatory overflow-y-auto overscroll-contain"
+            {...swipe}
+            className="no-scrollbar h-full select-none snap-y snap-mandatory overflow-y-auto overscroll-contain"
           >
             {products.map((p, i) => (
               <ProductScreen
@@ -227,10 +262,23 @@ export function FabricApp() {
                 product={p}
                 priority={i === 0}
                 chromeOpacity={chromeOpacity}
+                onPhotoSwipe={() =>
+                  setSwiped((s) => (s.photo ? s : { ...s, photo: true }))
+                }
               />
             ))}
             {products.length === 0 && <EmptyState />}
           </div>
+
+          <motion.div
+            style={{ opacity: chromeOpacity }}
+            className="pointer-events-none absolute inset-0"
+          >
+            <SwipeHint
+              products={!swiped.product && products.length > 1}
+              photos={!swiped.photo && products.length > 0}
+            />
+          </motion.div>
 
           <motion.div
             style={{ opacity: chromeOpacity }}

@@ -18,7 +18,9 @@ export function CompositionChart({ composition }: { composition: FabricShare[] }
           />
         ))}
       </div>
-      <figcaption className="mt-[13px] flex items-center gap-3 overflow-hidden whitespace-nowrap">
+      {/* One line tall: a long legend wraps into the space below, so the bar and the
+          text above it stay in the same place on every product. */}
+      <figcaption className="mt-[13px] flex h-3 flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap">
         {composition.map((c, i) => (
           <span key={c.label} className="flex shrink-0 items-center gap-1">
             <span

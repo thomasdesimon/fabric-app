@@ -3,12 +3,23 @@ export type FabricShare = {
   percent: number;
 };
 
+export type Photo = {
+  src: string;
+  label: string;
+  /** 1 shows the whole photo; higher values crop in around the point x/y (in %). */
+  zoom: number;
+  x: number;
+  y: number;
+};
+
 export type Product = {
   id: string;
   brand: string;
   name: string;
   price: string;
   image: string;
+  /** Photos of the product page, in swipe order. The first is the grid photo. */
+  photos: Photo[];
   composition: FabricShare[];
 };
 
@@ -20,6 +31,16 @@ export const SEGMENT_COLORS = [
   "#bfbfbf",
 ];
 
+/**
+ * Placeholder gallery: there is one photo per product, so the extra views are crops
+ * of it. To use real photos, list them with their own `src` and `zoom: 1`.
+ */
+const photosFrom = (src: string, fabricY: number): Photo[] => [
+  { src, label: "full look", zoom: 1, x: 50, y: 50 },
+  { src, label: "collar and waist", zoom: 2, x: 50, y: 27 },
+  { src, label: "fabric close-up", zoom: 4.2, x: 49, y: fabricY },
+];
+
 export const PRODUCTS: Product[] = [
   {
     id: "aritzia-connor",
@@ -27,6 +48,7 @@ export const PRODUCTS: Product[] = [
     name: "The Connor Long Coat",
     price: "$375",
     image: "/products/aritzia.png",
+    photos: photosFrom("/products/aritzia.png", 60),
     composition: [
       { label: "wool", percent: 73 },
       { label: "polyamide", percent: 22 },
@@ -39,6 +61,7 @@ export const PRODUCTS: Product[] = [
     name: "Wool Blend Relaxed Long Coat",
     price: "$99.90",
     image: "/products/uniqlo.png",
+    photos: photosFrom("/products/uniqlo.png", 59),
     composition: [
       { label: "wool", percent: 33 },
       { label: "recycled polyester", percent: 30 },
@@ -52,6 +75,7 @@ export const PRODUCTS: Product[] = [
     name: "Tailored Herringbone Wool Coat",
     price: "$350",
     image: "/products/cos.png",
+    photos: photosFrom("/products/cos.png", 54),
     composition: [
       { label: "recycled wool", percent: 62 },
       { label: "polyester", percent: 28 },
@@ -65,6 +89,7 @@ export const PRODUCTS: Product[] = [
     name: "Italian Wool Belted Point Collar Coat",
     price: "$189.90",
     image: "/products/quince.png",
+    photos: photosFrom("/products/quince.png", 58),
     composition: [
       { label: "Italian wool", percent: 80 },
       { label: "nylon", percent: 20 },
